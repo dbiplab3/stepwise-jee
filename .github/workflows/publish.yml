@@ -1,0 +1,68 @@
+# main: check the site and publish it to GitHub Pages.
+# claude/site-*: check an update from the weekly agent, merge it into main, then publish.
+name: Publish site
+on:
+  push:
+    branches: [main, 'claude/site-*']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: site
+  cancel-in-progress: false
+jobs:
+  merge:
+    if: startsWith(github.ref_name, 'claude/site-')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write
+    env:
+      BRANCH: ${{ github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Allow changes to the four site files only
+        run: |
+          other=$(git diff --no-renames --name-only "origin/main...origin/$BRANCH" | grep -vxE 'index\.html|site\.css|app\.js|data\.js' || true)
+          if [ -n "$other" ]; then echo "Not allowed: $other"; exit 1; fi
+      - name: Merge and check with the rules on main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git merge --no-ff -m "Site update from $BRANCH" "origin/$BRANCH"
+          python3 check.py
+          node --check app.js
+          node --check data.js
+      - name: Save and publish
+        run: |
+          git push origin main
+          git push origin --delete "$BRANCH"
+          gh workflow run publish.yml --ref main --repo "$GITHUB_REPOSITORY"
+  publish:
+    if: github.ref_name == 'main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 check.py
+      - run: node --check app.js && node --check data.js
+      - run: mkdir _site && cp index.html site.css app.js data.js _site/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+      - id: deploy
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - if: steps.deploy.outcome == 'failure'
+        run: sleep 30
+      - if: steps.deploy.outcome == 'failure'
+        uses: actions/deploy-pages@v4
