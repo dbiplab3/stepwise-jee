@@ -259,7 +259,7 @@ function draw(focus){
   const h=location.hash.slice(1)||'home',v=h.startsWith('q-')?question():h.startsWith('s-')?solved(h.slice(2)):h.startsWith('result')?result(h.slice(7)||'practice-1'):h.startsWith('c-')?chapter(h.slice(2)):({home,videos,chapters,plan,drill,exams,papers,practice,mocks,test,method}[h]||home)();
   main.innerHTML=v;const sec=h.startsWith('c-')?'chapters':h.startsWith('q-')||h==='papers'?'papers':['practice','mocks','drill','test'].includes(h)||/^(s-|result)/.test(h)?'practice':h;
   document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+sec?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-  document.title=(main.querySelector('h1')?.textContent||'')+' | Rough Sheet';if(focus){main.focus({preventScroll:true});scrollTo(0,0)}tick();
+  document.title=(main.querySelector('h1')?.textContent||'')+' | Stepwise JEE';if(focus){main.focus({preventScroll:true});scrollTo(0,0)}tick();
 }
 addEventListener('hashchange',()=>{if(location.hash==='#main')return;draft='';hint=false;draw(true)});
 const pickOpt=(q,a,c)=>q.k!=='multi'?(a===c?'':c):[...L].filter(x=>(a||'').includes(x)!==(x===c)).join('');

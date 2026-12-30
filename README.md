@@ -1,6 +1,6 @@
-# Rough Sheet: JEE preparation
+# Stepwise JEE: free JEE preparation
 
-A free study site for JEE Main and Advanced: https://dbiplab3.github.io/jee-rough-sheet/
+A free study site for JEE Main and Advanced: https://dbiplab3.github.io/stepwise-jee/
 
 - 75 chapters with full lessons, diagrams and worked examples
 - JEE Advanced papers from 2020 to 2026, solved step by step and compared with the final answer keys
